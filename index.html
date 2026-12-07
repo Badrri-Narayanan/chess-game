@@ -11,6 +11,8 @@
   <meta name="apple-mobile-web-app-title" content="Chess" />
   <title>Chess vs AI · Phaser 4</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="css/styles.css" />
   <script type="module" src="js/main.js"></script>
 </head>
@@ -27,6 +29,7 @@
           <option value="3">Hard</option>
         </select>
       </label>
+      <button id="btn-install" class="btn" title="Install the app to play offline" aria-label="Install app" hidden>⤓<span class="btn-label"> Install</span></button>
       <button id="btn-new" class="btn primary">New game</button>
       <button id="btn-settings" class="btn icon" title="Settings" aria-label="Settings">⚙</button>
     </div>

@@ -610,6 +610,7 @@ input[type='color'] {
   .topbar-controls { margin-left: auto; gap: 6px; }
   .status { order: 3; flex-basis: 100%; min-width: 0; font-size: 14px; }
   .field > span { display: none; }
+  .btn-label { display: none; }
   .board-actions { gap: 6px; }
   .board-actions .btn { flex: 1; }
   .board-actions .rv-position { flex: 0 0 auto; min-width: 64px; font-size: 12px; }
