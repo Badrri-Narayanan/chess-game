@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Play chess against an AI in your browser, with hints, coach tips, game review and statistics." />
+  <meta name="theme-color" content="#1a1d24" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chess" />
+  <title>Chess vs AI · Phaser 4</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">♞</span>Chess</div>
+    <div id="status" class="status" aria-live="polite">Loading…</div>
+    <div class="topbar-controls">
+      <label class="field">
+        <span>AI</span>
+        <select id="difficulty">
+          <option value="1">Easy</option>
+          <option value="2">Medium</option>
+          <option value="3">Hard</option>
+        </select>
+      </label>
+      <button id="btn-new" class="btn primary">New game</button>
+      <button id="btn-settings" class="btn icon" title="Settings" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-column">
+      <div class="board-wrap">
+        <div id="game-container"></div>
+
+        <div id="banner" class="banner" hidden>
+          <div class="banner-card">
+            <button id="banner-close" class="banner-close" aria-label="Close">×</button>
+            <div id="banner-icon" class="banner-icon">🏆</div>
+            <h2 id="banner-title">Checkmate!</h2>
+            <p id="banner-subtitle"></p>
+            <div class="banner-actions">
+              <button id="banner-review" class="btn primary">Review game</button>
+              <button id="banner-new" class="btn">New game</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="play-actions" class="board-actions">
+        <button id="btn-undo" class="btn">↶ Undo</button>
+        <button id="btn-hint" class="btn">💡 Hint</button>
+        <button id="btn-resign" class="btn danger">⚑ Resign</button>
+      </div>
+
+      <div id="review-actions" class="board-actions" hidden>
+        <button id="rv-first" class="btn" title="Start (Home)" aria-label="Start">⏮</button>
+        <button id="rv-prev" class="btn" title="Previous (←)" aria-label="Previous move">◀</button>
+        <span id="rv-position" class="rv-position">Start</span>
+        <button id="rv-next" class="btn" title="Next (→)" aria-label="Next move">▶</button>
+        <button id="rv-last" class="btn" title="End (End)" aria-label="End">⏭</button>
+        <button id="rv-exit" class="btn primary">Back to game</button>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="game">Game</button>
+        <button class="tab" data-tab="review">Review</button>
+        <button class="tab" data-tab="history">History</button>
+        <button class="tab" data-tab="stats">Stats</button>
+      </nav>
+
+      <section class="tab-panel" data-panel="game">
+        <div id="coach-section">
+          <h3 class="panel-heading">Coach</h3>
+          <div id="coach" class="coach"></div>
+        </div>
+        <h3 class="panel-heading">Moves</h3>
+        <div id="move-list" class="move-list"></div>
+      </section>
+
+      <section class="tab-panel" data-panel="review" hidden>
+        <div id="review-empty" class="empty"></div>
+        <div id="review-progress" class="progress" hidden>
+          <div class="progress-label">Analysing your moves… <span id="review-progress-pct">0%</span></div>
+          <div class="progress-bar"><div id="review-progress-fill"></div></div>
+        </div>
+        <div id="review-content" hidden>
+          <div class="review-summary">
+            <div class="accuracy"><span id="review-accuracy">–</span><small>accuracy</small></div>
+            <div id="review-counts" class="class-counts"></div>
+          </div>
+          <svg id="eval-graph" class="eval-graph" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Evaluation graph"></svg>
+          <div id="review-card" class="review-card"></div>
+          <div id="review-moves" class="move-list review"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" data-panel="history" hidden>
+        <div id="history-list" class="history-list"></div>
+      </section>
+
+      <section class="tab-panel" data-panel="stats" hidden>
+        <div id="stats-content"></div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="settings-dialog" class="dialog">
+    <form method="dialog" class="dialog-body">
+      <header class="dialog-head">
+        <h2>Settings</h2>
+        <button class="btn icon" value="close" aria-label="Close settings">×</button>
+      </header>
+
+      <section>
+        <h3>Board</h3>
+        <div id="board-theme-options" class="option-grid"></div>
+        <div class="custom-colors">
+          <span class="muted small">Custom colours</span>
+          <label>Light <input type="color" id="custom-light" /></label>
+          <label>Dark <input type="color" id="custom-dark" /></label>
+        </div>
+      </section>
+
+      <section>
+        <h3>Pieces</h3>
+        <div id="piece-set-options" class="option-grid"></div>
+        <div class="custom-colors">
+          <span class="muted small">Custom colours</span>
+          <label>White <input type="color" id="custom-white-piece" /></label>
+          <label>Black <input type="color" id="custom-black-piece" /></label>
+        </div>
+      </section>
+
+      <section>
+        <h3>Display</h3>
+        <label class="check"><input type="checkbox" id="opt-coords" /> Show coordinates</label>
+        <label class="check"><input type="checkbox" id="opt-legal" /> Show legal moves</label>
+        <label class="check"><input type="checkbox" id="opt-lastmove" /> Highlight the last move</label>
+        <label class="field">
+          <span>Animation</span>
+          <select id="opt-animation">
+            <option value="off">Off</option>
+            <option value="fast">Fast</option>
+            <option value="normal">Normal</option>
+            <option value="slow">Slow</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h3>Learning</h3>
+        <label class="check"><input type="checkbox" id="opt-coach" /> Coach tips while playing</label>
+        <label class="field">
+          <span>Review depth</span>
+          <select id="opt-review-depth">
+            <option value="2">Fast</option>
+            <option value="3">Deep (slower)</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h3>Data</h3>
+        <p class="muted small">Games, statistics and settings are stored in this browser only.</p>
+        <button type="button" id="btn-clear-data" class="btn danger">Clear history &amp; stats</button>
+      </section>
+    </form>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog small">
+    <form method="dialog" class="dialog-body">
+      <p id="confirm-message"></p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn">Cancel</button>
+        <button value="ok" id="confirm-ok" class="btn primary">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+</body>
+</html>
